@@ -119,5 +119,17 @@ if (typeof module !== 'undefined' && require.main === module) {
   var long = splitText('가나다 '.repeat(40)); a.ok(long.every(function (s) { return s.length <= 80 && s.length > 0; })); a.strictEqual(long.join(' '), ('가나다 '.repeat(40)).trim());
   // 연습 글 전체가 1타 이상이고 키로 풀리지 않는 이상한 글자(특수 따옴표 등)가 없다
   if (typeof TEXTS !== 'undefined') Object.keys(TEXTS).forEach(function (k) { TEXTS[k].lines.forEach(function (s) { a.ok(/^[가-힣A-Za-z0-9 ,.!?'\-]+$/.test(s), k + ': ' + s); }); });
+  // 본문 '타수를 글자 수와 시간으로'(2026-12-27): 한글 연습 글 전체로 글자당 타수를 다시 세어 표와 대조
+  if (typeof TEXTS !== 'undefined') {
+    var kl = TEXTS.ko.lines.concat(TEXTS.poem.lines), kc = TEXTS.ko.lines.join(' ').length + TEXTS.poem.lines.join(' ').length, kk = keys(TEXTS.ko.lines.join(' ')) + keys(TEXTS.poem.lines.join(' '));
+    a.strictEqual(kl.length, 64); a.strictEqual(kc, 1083); a.strictEqual(kk, 2280); a.strictEqual((kk / kc).toFixed(1), '2.1');
+    var ns = kl.join('').replace(/ /g, ''); a.strictEqual((keys(ns) / ns.length).toFixed(1), '2.5');
+  }
+  [[150, 71, '14:00'], [200, 95, '10:30'], [300, 143, '7:00'], [400, 190, '5:15'], [500, 238, '4:12']].forEach(function (t) {
+    a.strictEqual(Math.round(t[0] / 2.1), t[1]); var s = Math.round(1000 * 2.1 / t[0] * 60); a.strictEqual(Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2), t[2]); });
+  var ag = '동해 물과 백두산이 마르고 닳도록 하느님이 보우하사 우리나라 만세 무궁화 삼천리 화려 강산 대한 사람 대한으로 길이 보전하세';
+  a.strictEqual(ag.length, 69); a.strictEqual(keys(ag), 143); a.strictEqual(Math.round(143 / 300 * 60), 29); a.strictEqual(Math.round(143 / 200 * 60), 43);
+  a.strictEqual('다람쥐 헌 쳇바퀴에 타고파'.length, 14); a.strictEqual(keys('다람쥐 헌 쳇바퀴에 타고파'), 30); a.strictEqual('가는 말이 고와야 오는 말이 곱다'.length, 18); a.strictEqual(keys('가는 말이 고와야 오는 말이 곱다'), 37);
+  a.strictEqual(wpm(200, 60000), 40); a.strictEqual(wpm(300, 60000), 60);
   console.log('ok');
 }
